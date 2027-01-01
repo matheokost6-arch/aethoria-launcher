@@ -41,6 +41,7 @@ const PAR_DEFAUT = [
   { slug: 'better-advancements', nom: 'Progrès améliorés', description: 'Un écran de progrès plus clair et plus agréable à parcourir.' },
   { slug: 'betterf3', nom: 'Écran technique', description: 'Remplace l’écran F3 par un affichage lisible et configurable.' },
   { slug: 'toast-control', nom: 'Contrôle des notifications', description: 'Choisis quelles notifications apparaissent en haut de l’écran.' },
+  { slug: 'distanthorizons', nom: 'Distant Horizons (voir très loin)', description: 'Affiche les montagnes et les villes à l’horizon, très loin devant toi. Demande un bon PC : laisse décoché si ton jeu rame.' },
   { slug: 'full-brightness-toggle', nom: 'Luminosité maximale', description: 'La touche G éclaire tout : grottes, donjons et nuits deviennent parfaitement visibles.' },
 ];
 
