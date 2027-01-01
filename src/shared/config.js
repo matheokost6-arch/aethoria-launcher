@@ -64,6 +64,9 @@ module.exports = {
     return `https://raw.githubusercontent.com/${this.github.distOwner}/${this.github.dist}/${this.github.branch}/manifest.json`;
   },
 
+  // Registre des launchers (serveur/launchers.js), derriere le site du serveur.
+  registreUrl: 'https://aethoria-rp.fr/launchers/',
+
   server: {
     host: 'play.aethoria-rp.fr',
     port: 25565,

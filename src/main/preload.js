@@ -50,7 +50,16 @@ contextBridge.exposeInMainWorld('aethoria', {
     get: () => call('account:get'),
     valider: (pseudo) => call('account:valider', pseudo),
     connecter: (pseudo) => call('account:connecter', pseudo),
+    changer: (pseudo) => call('account:changer', pseudo),
     skin: (force) => call('account:skin', force),
+  },
+
+  equipe: {
+    droits: () => call('equipe:droits'),
+    lu: (id) => call('equipe:lu', id),
+    liste: () => call('equipe:liste'),
+    action: (cible, action, valeur) => call('equipe:action', cible, action, valeur),
+    onDroits: (cb) => subscribe('equipe:droits', cb),
   },
 
   stats: {

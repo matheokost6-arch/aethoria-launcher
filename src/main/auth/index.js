@@ -4,8 +4,9 @@ const offline = require('./offline');
 const store = require('../store');
 
 /**
- * Le pseudo est definitif : une fois choisi, il ne peut plus etre change,
- * meme en reinstallant le launcher. C'est AuthMe, sur le serveur, qui protege
+ * Le pseudo est definitif : une fois choisi, le joueur ne peut plus le changer
+ * seul, meme en reinstallant le launcher. L'equipe peut autoriser un changement
+ * (registre.js). C'est AuthMe, sur le serveur, qui protege
  * ensuite le compte par mot de passe.
  *
  * L'UUID est derive du pseudo exactement comme le fait un serveur en
@@ -45,6 +46,21 @@ function connecterAvecPseudo(pseudo) {
   return getAccount();
 }
 
+/** Controle fait avant d'utiliser l'autorisation de l'equipe, qui ne sert qu'une fois. */
+function verifierChangement(pseudo) {
+  const compte = compteEnregistre();
+  if (!compte) throw new Error('Choisis d’abord un pseudo.');
+  offline.validateName(pseudo);
+  if (compte.name === pseudo) throw new Error('C’est déjà ton pseudo.');
+}
+
+/** Remplace le pseudo. A n'appeler qu'apres l'accord du registre de l'equipe. */
+function changerPseudo(pseudo) {
+  verifierChangement(pseudo);
+  store.saveAccount(offline.login(pseudo));
+  return getAccount();
+}
+
 /** Compte complet, jeton compris, pour construire la commande de lancement. */
 function resolveForLaunch() {
   const account = compteEnregistre();
@@ -65,4 +81,4 @@ function getAccount() {
   };
 }
 
-module.exports = { validerPseudo, connecterAvecPseudo, resolveForLaunch, getAccount };
+module.exports = { validerPseudo, verifierChangement, changerPseudo, connecterAvecPseudo, resolveForLaunch, getAccount };

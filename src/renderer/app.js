@@ -2080,6 +2080,7 @@ async function init() {
   wireSettings();
   wireGameEvents();
   wireUpdater();
+  brancherEquipe();
 
   try {
     state.info = await api.app.info();
@@ -2094,6 +2095,7 @@ async function init() {
     const account = await api.account.get();
     applyAccount(account);
     showWhatsNewOnce(Boolean(account));
+    appliquerDroits(await api.equipe.droits());
     // Ouvert par le raccourci "Jouer à Aethoria" : la partie démarre tout de suite.
     if (state.info.autoPlay && account) play();
   } catch (err) {

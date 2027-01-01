@@ -5,6 +5,16 @@
  * Une version absente de cette liste ne déclenche aucune fenêtre.
  */
 const CHANGELOG = {
+  '1.9.0': {
+    title: 'La carte et le grand livre',
+    items: [
+      ['Nouveau design', 'L’accueil est une carte, les panneaux sont les pages d’un livre, comme les nouveaux menus du jeu.'],
+      ['Nouveaux menus en jeu', 'Faction, métiers et guerre ont changé d’allure : ouvre-les pour voir.'],
+      ['Messages de l’équipe', 'L’équipe peut t’écrire ici, et te donner un titre affiché dans ton profil.'],
+      ['Changer de pseudo', 'C’est possible avec l’accord de l’équipe : demande sur Discord.'],
+      ['Ce que voit l’équipe', 'Ton pseudo, ta version, ton système, ton temps de jeu, et si tu es en jeu. Rien d’autre.'],
+    ],
+  },
   '1.7.4': {
     title: 'Ta tête dans le launcher',
     items: [

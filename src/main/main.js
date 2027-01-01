@@ -19,6 +19,7 @@ const shaders = require('./game/shaders');
 const crashes = require('./game/crashes');
 const skin = require('./game/skin');
 const check = require('./validate');
+const registre = require('./registre');
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const pkg = require('../../package.json');
@@ -60,6 +61,7 @@ const CONTENT_TYPES = {
   '.jpeg': 'image/jpeg',
   '.svg': 'image/svg+xml',
   '.ico': 'image/x-icon',
+  '.woff2': 'font/woff2',
 };
 
 // Meme politique que la balise <meta> de index.html, rappelee en en-tete.
@@ -550,7 +552,32 @@ function registerIpc() {
   // Le skin sert a afficher la tete du joueur : "force" le relit apres une partie.
   handle('account:skin', (force) => skin.get(auth.getAccount() || {}, { force: force === true }));
   handle('account:valider', (pseudo) => auth.validerPseudo(check.pseudo(pseudo)));
-  handle('account:connecter', (pseudo) => auth.connecterAvecPseudo(check.pseudo(pseudo)));
+  handle('account:connecter', (pseudo) => {
+    const compte = auth.connecterAvecPseudo(check.pseudo(pseudo));
+    registre.battre();
+    return compte;
+  });
+  // Seulement si l'equipe l'a autorise : c'est le serveur qui le verifie, et une seule fois.
+  handle('account:changer', async (pseudo) => {
+    const nouveau = check.pseudo(pseudo);
+    if (launcher.isRunning()) throw new Error('Ferme Minecraft d’abord.');
+    auth.verifierChangement(nouveau);
+    const droits = await registre.changerPseudo(nouveau);
+    const compte = auth.changerPseudo(nouveau);
+    registre.appliquer(droits);
+    return compte;
+  });
+
+  // --- Equipe : ce qu'elle a regle pour ce launcher, et le panneau des joueurs ---
+  // Le panneau est garde par le serveur : il refuse tout launcher hors de l'equipe.
+  handle('equipe:droits', () => registre.etat());
+  handle('equipe:lu', (id) => registre.messageLu(check.identifiant(id)));
+  handle('equipe:liste', () => registre.liste());
+  handle('equipe:action', (cible, action, valeur) => registre.action(
+    cible === '*' ? '*' : check.identifiant(cible),
+    check.identifiant(action),
+    typeof valeur === 'boolean' ? valeur : check.texte(valeur, { max: 300, nom: 'texte' }),
+  ));
 
   // --- Parametres ---
   const dossiersChoisis = new Set();
@@ -719,6 +746,7 @@ function registerIpc() {
       setTaskbarProgress(-1);
       notify('Aethoria est prêt', 'Minecraft est lancé. Bon jeu !');
       send('game:ready', {});
+      registre.battre();
     },
     onExit: (result) => {
       setTaskbarProgress(-1);
@@ -727,11 +755,13 @@ function registerIpc() {
         notify('Minecraft s’est fermé', result.diagnostic?.titre || 'Ouvre le launcher pour voir la cause.');
       }
       send('game:exit', result);
+      registre.battre();
     },
   };
 
   /** Lance le jeu, ou verifie seulement les fichiers (prepareOnly). */
   const runGame = async (prepareOnly) => {
+    if (!prepareOnly && registre.etat().bloque) throw new Error(`Ton launcher est bloqué par l’équipe. ${registre.etat().bloque}`);
     setTaskbarProgress(2);
     try {
       if (!prepareOnly) await autoGraphicsPreset();
@@ -877,6 +907,12 @@ app.whenReady().then(() => {
   // Apres le chargement de l'interface, pour qu'elle puisse annoncer le resultat.
   mainWindow.webContents.once('did-finish-load', () => weeklyClean().catch(() => {}));
   setupAutoUpdater();
+  registre.demarrer(() => ({
+    pseudo: auth.getAccount()?.name,
+    version: pkg.version,
+    etat: launcher.isRunning() ? 'jeu' : 'launcher',
+    joue: store.getStats().totalSeconds,
+  }), (droits) => send('equipe:droits', droits));
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();

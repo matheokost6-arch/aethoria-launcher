@@ -1,0 +1,342 @@
+/* ------------------------------------------------------------------ *
+ *  Carte et grand livre : le launcher reprend les menus du jeu.
+ *  Table de chêne, accueil sur une carte, panneaux en pages de livre.
+ *  Chargée après styles.css, qui garde la mise en page de base.
+ * ------------------------------------------------------------------ */
+
+:root {
+  --text: #2c1a0c;
+  --muted: #5f4427;
+  --faint: #7c6040;
+  --line: rgba(107, 74, 40, 0.34);
+  --line-strong: rgba(107, 74, 40, 0.62);
+  --surface: rgba(247, 236, 205, 0.72);
+  --surface-solid: #ebdfba;
+  --surface-hover: rgba(107, 74, 40, 0.14);
+  --gold: #85561a;
+  --gold-bright: #6b3f10;
+  --green: #3c7a35;
+  --red-soft: rgba(var(--red-rgb), 0.12);
+  --radius: 4px;
+  --radius-large: 5px;
+  --blur: none;
+  --shadow: 5px 6px 0 rgba(20, 10, 3, 0.35);
+  --bord: #6b4a28;
+  --page: url("assets/livre/page.png");
+  --parchemin: url("assets/livre/parchemin.png");
+}
+
+html { background: #24160c; }
+body { background: #2b1b0f url("assets/livre/table.png") 0 0 / 512px 256px; image-rendering: pixelated; }
+img, .backdrop__layer, .bg-choice { image-rendering: auto; }
+.account__avatar, .profile__avatar, .player img { image-rendering: pixelated; }
+
+:focus-visible { outline-color: var(--red); }
+::-webkit-scrollbar-thumb { background: rgba(107, 74, 40, 0.5); border-radius: 2px; }
+
+/* --- Barre de titre, posée sur la table --- */
+.titlebar { color: #e5d2a5; }
+.titlebar__version, .titlebar__btn { color: #cdb684; border-radius: 3px; }
+.titlebar__version:hover, .titlebar__btn:hover { background: rgba(226, 190, 120, 0.16); color: #f6e7c2; }
+.titlebar__btn--close:hover { background: #8b1a1a; color: #fff; }
+
+/* --- Marque-pages --- */
+.shell { grid-template-columns: 96px 1fr; padding: 40px 16px 16px 0; }
+.rail { align-items: flex-end; gap: 5px; padding: 6px 0 10px; border: 0; background: none; box-shadow: none; overflow: hidden; }
+.rail__mark { width: 52px; height: 52px; margin: 0 18px 8px 0; border-radius: 4px; }
+.rail__btn {
+  width: 78px;
+  padding: 7px 0 5px;
+  border: 2px solid #1d0f06;
+  border-right: 0;
+  border-radius: 3px 0 0 3px;
+  background: linear-gradient(90deg, #6a452a, #50321c);
+  color: #ecd9ad;
+  box-shadow: inset 0 2px 0 rgba(255, 225, 170, 0.14), 0 3px 0 rgba(0, 0, 0, 0.35);
+  transition: width 0.15s, background 0.15s;
+}
+.rail__btn svg { display: none; }
+.rail__btn::before, .emblem {
+  content: "";
+  width: 26px;
+  height: 26px;
+  background: currentColor;
+  -webkit-mask: url("assets/livre/encre.png") calc(var(--c) * -26px) calc(var(--l) * -26px) / 208px 208px no-repeat;
+}
+#btn-profile { --c: 4; --l: 3; } #btn-options { --c: 3; --l: 4; } #btn-shots { --c: 6; --l: 0; }
+#btn-shaders { --c: 2; --l: 3; } #btn-settings { --c: 7; --l: 2; } #btn-help { --c: 5; --l: 2; }
+#btn-discord { --c: 0; --l: 3; } #btn-joueurs { --c: 0; --l: 0; }
+.rail__btn:hover, .rail__btn:focus-visible { width: 88px; background: linear-gradient(90deg, #7d5433, #5f3d23); color: #fff1cc; }
+.rail__btn.is-active { background: #e2cb95; color: #2c1a0c; box-shadow: none; }
+#btn-joueurs, #btn-discord { background: linear-gradient(90deg, #8c2a22, #6a1a16); }
+#btn-joueurs:hover, #btn-discord:hover { background: linear-gradient(90deg, #a33529, #7d211b); }
+
+/* --- La carte --- */
+.home {
+  grid-template-columns: 1fr 286px;
+  column-gap: 20px;
+  padding: 16px 16px 0;
+  border: 3px solid var(--bord);
+  background:
+    radial-gradient(ellipse at center, rgba(120, 78, 30, 0) 62%, rgba(110, 68, 24, 0.4) 100%),
+    var(--parchemin) 0 0 / 512px 512px;
+  box-shadow: 0 0 0 2px #24140a, 0 9px 0 2px rgba(12, 6, 2, 0.5);
+}
+
+/* Le paysage, collé sur la carte comme une gravure */
+.hero {
+  position: relative;
+  justify-content: flex-end;
+  padding: 24px 26px;
+  border: 3px solid var(--bord);
+  box-shadow: inset 0 0 0 3px #e6d3a2, inset 0 0 0 5px rgba(64, 38, 14, 0.7), 4px 5px 0 rgba(60, 36, 12, 0.3);
+  --text: #f8ecd0;
+  --muted: #e4d2a8;
+  --faint: #c7b083;
+}
+.hero > :not(.backdrop) { position: relative; }
+.backdrop { position: absolute; inset: 5px; z-index: 0; background: #2b1b0f; }
+.backdrop__layer { filter: sepia(0.28) saturate(0.95); }
+.backdrop__shade {
+  background:
+    linear-gradient(0deg, rgba(28, 15, 5, 0.9) 0%, rgba(28, 15, 5, 0.55) 38%, rgba(28, 15, 5, 0) 72%),
+    linear-gradient(90deg, rgba(28, 15, 5, 0.35), rgba(28, 15, 5, 0) 60%);
+}
+.hero__logo { width: min(330px, 78%); }
+.hero__tagline { margin: 8px 0 14px; color: var(--muted); font-family: var(--font-lore); font-size: 17px; text-shadow: 0 1px 3px #000; }
+
+.chip {
+  height: 36px;
+  border: 2px solid var(--bord);
+  border-radius: 3px;
+  background: #ecdcae;
+  color: #2c1a0c;
+  font-weight: 600;
+}
+.chip svg { color: #6b3f10; }
+.chip--button:hover { border-color: #2c1a0c; background: #f6e9c3; }
+.chip--button:hover svg { color: #2c1a0c; }
+.chip--accent svg, .chip--accent.is-active { color: #85561a; border-color: var(--bord); }
+.chip .latency { color: #5f4427; }
+.chip .latency.is-good { color: #2f6b2a; }
+.chip .latency.is-bad { color: #96231c; }
+.dot.is-online { background: #3f8f38; box-shadow: 0 0 0 3px rgba(63, 143, 56, 0.25); }
+.dot.is-offline { background: #b02a22; }
+
+.trailer { margin-top: 14px; border: 2px solid var(--bord); border-radius: 3px; background: #ecdcae; color: #2c1a0c; }
+.trailer img { width: 78px; height: 44px; border-radius: 2px; }
+.trailer__play { left: 45px; width: 26px; height: 26px; }
+.trailer__play svg { width: 12px; height: 12px; }
+.trailer:hover { border-color: #2c1a0c; }
+.trailer__text span { color: #5f4427; }
+
+.players {
+  top: auto;
+  bottom: calc(100% + 8px);
+  border: 3px solid var(--bord);
+  background: var(--page) 0 0 / 512px 512px;
+  --text: #2c1a0c; --muted: #5f4427; --faint: #7c6040;
+  color: var(--text);
+}
+.player__star.is-friend, .player__star:hover { color: #a8690f; }
+
+/* Actualités : des notes épinglées */
+.news { padding: 2px 0 14px; }
+.section-title {
+  border-bottom: 2px dashed rgba(139, 26, 26, 0.55);
+  padding-bottom: 8px;
+  color: #5c1a14;
+  font-size: 15px;
+  letter-spacing: 0.08em;
+  text-transform: none;
+}
+.news__list { gap: 13px; padding: 8px 6px 6px 2px; }
+.news__item {
+  position: relative;
+  padding: 15px 14px 11px;
+  border: 2px solid var(--bord);
+  border-radius: 2px;
+  background: var(--page) 0 0 / 512px 512px;
+  box-shadow: 4px 4px 0 rgba(60, 36, 12, 0.28);
+}
+.news__item:nth-child(3n + 2) { background-position: 120px 60px; }
+.news__item::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  width: 11px;
+  height: 11px;
+  margin-left: -6px;
+  border: 2px solid #4a0d0a;
+  background: #b5322a;
+}
+.news__item h3 { font: 700 14.5px/1.3 var(--font-display); }
+
+/* --- Barre de départ : la route vers le jeu --- */
+.playbar {
+  position: relative;
+  gap: 22px;
+  margin: 14px 0 0;
+  padding: 14px 2px;
+  border: 0;
+  border-top: 3px dashed rgba(139, 26, 26, 0.6);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.account__avatar { width: 46px; height: 46px; border: 2px solid var(--bord); border-radius: 2px; background: #cbb27a; }
+.account__text strong { font: 700 16px var(--font-display); }
+.launch__line { font-size: 13.5px; }
+.launch__line.is-error { color: #96231c; }
+.launch__line.is-success { color: #2f6b2a; }
+.progress__track { border: 2px solid #4d3318; border-radius: 2px; background: #b89c66; box-shadow: none; }
+.progress__fill { border-radius: 0; background: var(--red); box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.22); }
+.steps li { border-top: 3px dotted rgba(107, 74, 40, 0.5); }
+.steps li.is-done { border-top-style: solid; border-color: var(--red-dark); }
+.steps li.is-current { border-top-style: solid; border-color: var(--red-bright); }
+
+/* --- Boutons --- */
+.btn { border-radius: 3px; font-family: var(--font); letter-spacing: 0; }
+.btn--primary, .play {
+  border: 2px solid #3b0a08;
+  background: linear-gradient(180deg, var(--red-bright), var(--red) 12%, var(--red) 85%, var(--red-dark));
+  color: #fdf0cf;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+  box-shadow: inset 0 2px 0 rgba(255, 220, 190, 0.28), 0 4px 0 rgba(50, 26, 8, 0.45);
+}
+.btn--primary:not(:disabled):hover { background: var(--red-bright); }
+.btn--ghost { border: 2px solid var(--bord); background: rgba(247, 236, 205, 0.5); color: var(--text); }
+.btn--ghost:hover { background: #f6e9c3; border-color: #2c1a0c; }
+.btn--danger, .btn--danger:hover { border: 2px solid #96231c; color: #96231c; }
+.play { min-width: 204px; height: 62px; border-radius: 4px; letter-spacing: 0.1em; }
+.play:not(:disabled):hover { transform: translateY(-1px); filter: none; background: var(--red-bright); box-shadow: inset 0 2px 0 rgba(255, 220, 190, 0.35), 0 5px 0 rgba(50, 26, 8, 0.45); }
+.play:not(:disabled):active { transform: translateY(3px); box-shadow: none; }
+.play--secondary, .play--secondary:not(:disabled):hover { border-color: var(--bord); background: #ecdcae; color: #2c1a0c; text-shadow: none; }
+.btn--stop { height: 62px; border-radius: 4px; color: var(--muted); }
+.btn--stop.is-confirming { border-color: #96231c; color: #96231c; }
+.link { color: #7a2018; text-decoration-color: rgba(122, 32, 24, 0.4); }
+.icon-btn { border-radius: 3px; }
+.badge, .pick, .shader__badge, .shader__weight { border-radius: 3px; }
+
+/* --- Pages de livre : panneaux, fenêtres, choix du pseudo --- */
+.drawer__overlay { background: rgba(18, 9, 3, 0.55); }
+.login__card, .modal__panel, .drawer__panel, .tour__card {
+  border: 12px solid transparent;
+  border-radius: 5px;
+  background:
+    linear-gradient(90deg, rgba(90, 55, 20, 0.28), rgba(90, 55, 20, 0) 34px) padding-box,
+    var(--page) 0 0 / 512px 512px padding-box,
+    url("assets/livre/cuir.png") 0 0 / 256px 256px border-box;
+  box-shadow: inset 0 0 0 2px #3b120d, 0 0 0 2px #1d0705, 0 12px 0 2px rgba(10, 5, 2, 0.45);
+}
+.drawer__panel { top: 40px; right: 16px; bottom: 16px; width: 470px; }
+.drawer--wide .drawer__panel { width: min(740px, 82vw); }
+.drawer__head { padding: 14px 16px 10px 26px; margin-bottom: 12px; border-bottom: 2px solid var(--line); }
+.drawer__head h2, .modal__title, .group-title, .profile__name, .stat__value { color: #5c1a14; }
+.drawer__head h2 { font-size: 23px; font-weight: 700; }
+.drawer__body { padding-left: 26px; }
+.drawer__foot { padding-left: 26px; border-top: 2px solid var(--line); }
+.tour__card { border-width: 8px; border-radius: 4px; }
+.login { background: none; }
+.login__card { width: 470px; padding: 26px 34px 30px; }
+.login__logo { width: 300px; margin-bottom: 16px; filter: drop-shadow(0 3px 2px rgba(50, 26, 8, 0.45)); }
+.login__error, .confirm__warning { border-radius: 3px; color: #7d1712; background: rgba(163, 35, 31, 0.12); }
+.notice { border: 2px solid rgba(133, 86, 26, 0.45); background: rgba(133, 86, 26, 0.1); }
+.notice__cmd { background: rgba(60, 36, 12, 0.14); border-radius: 2px; }
+.group-title { font-size: 15px; letter-spacing: 0.02em; text-transform: none; }
+.modal__eyebrow { color: var(--muted); }
+
+/* --- Champs et choix --- */
+.input { border: 2px solid var(--bord); border-radius: 3px; background: #f7ecca; color: #2c1a0c; box-shadow: inset 0 2px 0 rgba(107, 74, 40, 0.2); }
+.input:focus { border-color: #2c1a0c; box-shadow: 0 0 0 3px rgba(133, 86, 26, 0.3); }
+.input::placeholder { color: #8a7049; }
+select.input { background-color: #f7ecca; }
+.segmented { border: 2px solid var(--bord); border-radius: 3px; background: rgba(107, 74, 40, 0.16); }
+.segmented span { border-radius: 2px; }
+.segmented input:checked + span { color: #fdf0cf; }
+.switch__track { border-radius: 3px; background: #b39a69; box-shadow: inset 0 0 0 2px rgba(77, 51, 24, 0.7); }
+.switch__track::after { border-radius: 1px; background: #fdf3d6; box-shadow: 0 1px 0 rgba(0, 0, 0, 0.35); }
+.range::-webkit-slider-runnable-track { border-radius: 1px; background: #a58a58; }
+.range::-webkit-slider-thumb { border-radius: 2px; border-color: #f7ecca; }
+.accents input:checked + span { border-color: #f7ecca; }
+
+.option, .stat, .faq details, .shader, .friend, .session, .server-mods li, .crash, .checkup, .achievement {
+  border-radius: 3px;
+  background: rgba(255, 248, 224, 0.5);
+}
+.news__item, .option, .stat, .faq details, .shader, .crash, .checkup, .achievement { border-color: var(--line-strong); }
+.option:has(input:checked), .shader.is-active { background: rgba(var(--red-rgb), 0.1); }
+.achievement.is-unlocked { border-color: rgba(133, 86, 26, 0.65); background: rgba(190, 135, 45, 0.18); }
+.achievement__progress { background: rgba(107, 74, 40, 0.22); }
+.shader__weight.is-light { background: rgba(60, 122, 53, 0.16); color: #2f6b2a; }
+.shader__weight.is-balanced { background: rgba(133, 86, 26, 0.18); color: #7a4c12; }
+.shader__weight.is-heavy { background: rgba(150, 35, 28, 0.14); color: #96231c; }
+.check.is-error .check__text span { color: #96231c; }
+.bg-choice, .shot { border-radius: 2px; }
+.bg-choice--rotation { background-image: linear-gradient(135deg, #7a5730, #4c3218); color: #f3e3ba; }
+.bg-choice--shots { background-image: linear-gradient(135deg, #4d5f63, #34403f); color: #f3e3ba; }
+.backgrounds input:checked + .bg-choice { color: #fff; }
+.shot__action { background: rgba(36, 20, 8, 0.85); color: #f8ecd0; border-radius: 3px; }
+.chart__bar { border-radius: 0; background: var(--red); }
+.chart__tooltip { border: 2px solid var(--bord); border-radius: 2px; background: #f7ecca; }
+.chart__col:hover, .chart__col:focus-visible { background: rgba(107, 74, 40, 0.1); }
+.tab-inline.is-active { color: #5c1a14; }
+
+/* --- Messages et mise à jour --- */
+.toast, .update {
+  border: 3px solid var(--bord);
+  border-radius: 3px;
+  background: var(--page) 0 0 / 512px 512px;
+  color: var(--text);
+  box-shadow: 4px 5px 0 rgba(12, 6, 2, 0.5);
+}
+.toast { border-left-width: 8px; }
+.toast--success { border-left-color: #3f8f38; }
+.toast--error { border-left-color: #b02a22; }
+.toast--info { border-left-color: #b17a24; }
+
+/* --- Panneau « Joueurs » (équipe) --- */
+.joueurs__outils { display: flex; gap: 8px; }
+.joueurs__outils .input { flex: 1; }
+.joueurs { display: grid; gap: 7px; }
+.joueur { border: 2px solid var(--line-strong); border-radius: 3px; background: rgba(255, 248, 224, 0.5); }
+.joueur[open] { background: rgba(255, 248, 224, 0.85); border-color: var(--bord); }
+.joueur.is-bloque { border-color: rgba(150, 35, 28, 0.7); }
+.joueur summary { display: flex; align-items: center; gap: 10px; padding: 9px 12px; list-style: none; cursor: pointer; }
+.joueur summary::-webkit-details-marker { display: none; }
+.joueur summary:hover { background: rgba(107, 74, 40, 0.1); }
+.joueur__nom { font: 700 15px var(--font-display); }
+.joueur__etat { margin-left: auto; color: var(--muted); font-size: 12.5px; white-space: nowrap; }
+.joueur__marque { padding: 1px 8px; border-radius: 3px; background: rgba(133, 86, 26, 0.18); color: #6b3f10; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+.joueur__marque--rouge { background: #96231c; color: #fdf0cf; }
+.joueur__detail { display: grid; gap: 13px; padding: 6px 14px 14px; border-top: 2px solid var(--line); }
+.joueur__detail .field__row { align-items: center; }
+.joueur__detail .field__row > .label { width: 74px; flex: none; }
+.joueur__pied { display: flex; gap: 8px; justify-content: flex-end; }
+.titre-joueur { display: inline-block; margin-top: 3px; padding: 1px 9px; border: 1px solid rgba(133, 86, 26, 0.6); border-radius: 3px; background: rgba(190, 135, 45, 0.2); color: #6b3f10; font-size: 12px; font-weight: 700; }
+.encart { display: grid; gap: 10px; padding: 14px 16px; border: 2px solid var(--bord); border-radius: 3px; background: rgba(255, 248, 224, 0.7); }
+.encart strong { color: #5c1a14; }
+.lettre { margin: 0 0 20px; font-size: 15px; white-space: pre-line; overflow-wrap: anywhere; user-select: text; }
+
+/* --- Options d'accessibilité --- */
+body.light-mode { --surface: #f2e6c4; }
+body.high-contrast {
+  --text: #120800;
+  --muted: #2c1a0c;
+  --faint: #3d2815;
+  --line: rgba(44, 26, 12, 0.6);
+  --line-strong: #2c1a0c;
+  --bord: #2c1a0c;
+  --surface: #fff8e2;
+  --page: linear-gradient(#fdf5dc, #fdf5dc);
+  --parchemin: linear-gradient(#f3e4b8, #f3e4b8);
+}
+body.high-contrast .backdrop__shade { background: linear-gradient(0deg, rgba(15, 7, 2, 0.95) 0%, rgba(15, 7, 2, 0.8) 50%, rgba(15, 7, 2, 0.1) 85%); }
+
+/* Petite fenêtre : la bande-annonce laisse la place au logo */
+@media (max-height: 620px) {
+  .hero__logo { width: min(260px, 70%); }
+  .hero { padding: 16px 20px; }
+  .rail__mark { display: none; }
+}

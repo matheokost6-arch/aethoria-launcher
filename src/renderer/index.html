@@ -6,18 +6,9 @@
         content="default-src 'self'; img-src 'self' data: https://crafatar.com; style-src 'self'; style-src-attr 'unsafe-inline'; script-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
   <title>Aethoria</title>
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="livre.css">
 </head>
 <body>
-
-  <!-- Décor : captures du serveur, en fondu ou fixe -->
-  <div class="backdrop" aria-hidden="true">
-    <div class="backdrop__layer is-visible" data-bg="bg-chateau" style="background-image: url('assets/bg-chateau.jpg')"></div>
-    <div class="backdrop__layer" data-bg="bg-armee" style="background-image: url('assets/bg-armee.jpg')"></div>
-    <div class="backdrop__layer" data-bg="bg-couchant" style="background-image: url('assets/bg-couchant.jpg')"></div>
-    <div class="backdrop__layer" data-bg="bg-chevaliers" style="background-image: url('assets/bg-chevaliers.jpg')"></div>
-    <div class="backdrop__layer" data-bg="bg-village" style="background-image: url('assets/bg-village.jpg')"></div>
-    <div class="backdrop__shade"></div>
-  </div>
 
   <header class="titlebar">
     <button class="titlebar__version" id="btn-version" title="Voir les nouveautés"></button>
@@ -38,7 +29,7 @@
         <label class="label" for="input-pseudo">Ton pseudo</label>
         <input class="input input--large" id="input-pseudo" maxlength="16" spellcheck="false"
                placeholder="Écris ton pseudo" required>
-        <p class="help">3 à 16 caractères : lettres, chiffres et _. Choisis-le bien, il sera définitif.</p>
+        <p class="help">3 à 16 caractères : lettres, chiffres et _. Choisis-le bien, tu ne pourras pas le changer seul.</p>
         <p class="login__error" id="login-error" role="alert" hidden></p>
         <button class="btn btn--primary btn--block" type="submit" id="btn-login">Continuer</button>
       </form>
@@ -46,7 +37,7 @@
       <div class="confirm" id="login-confirm" hidden>
         <p class="confirm__label">Tu vas jouer sous le pseudo</p>
         <p class="confirm__name" id="confirm-pseudo"></p>
-        <p class="confirm__warning">Ce choix est définitif. Il ne pourra plus être changé, même en réinstallant le launcher.</p>
+        <p class="confirm__warning">Tu ne pourras plus le changer sans l’accord de l’équipe, même en réinstallant le launcher.</p>
         <button class="btn btn--primary btn--block" id="btn-confirm">Confirmer ce pseudo</button>
         <button class="btn btn--ghost btn--block" id="btn-confirm-back">Modifier</button>
       </div>
@@ -87,6 +78,9 @@
         <span>Aide</span>
       </button>
       <span class="rail__spacer"></span>
+      <button class="rail__btn" id="btn-joueurs" title="Les launchers des joueurs (réservé à l’équipe)" hidden>
+        <span>Joueurs</span>
+      </button>
       <button class="rail__btn" id="btn-discord" hidden>
         <svg viewBox="0 0 24 24"><path d="M8.5 5.5c-1.8.3-3.3.9-3.3.9C3.8 8.8 3.4 11.4 3.5 14c1.4 1 2.8 1.6 4.1 2l.9-1.4m7-9.1c1.8.3 3.3.9 3.3.9 1.4 2.4 1.8 5 1.7 7.6-1.4 1-2.8 1.6-4.1 2l-.9-1.4M7.4 14.2c1.4.7 3 1.1 4.6 1.1s3.2-.4 4.6-1.1"/><circle cx="9.3" cy="11.3" r=".9"/><circle cx="14.7" cy="11.3" r=".9"/></svg>
         <span>Discord</span>
@@ -95,6 +89,15 @@
 
     <main class="home">
       <section class="hero">
+        <!-- Décor : captures du serveur, en fondu ou fixe -->
+        <div class="backdrop" aria-hidden="true">
+          <div class="backdrop__layer is-visible" data-bg="bg-chateau" style="background-image: url('assets/bg-chateau.jpg')"></div>
+          <div class="backdrop__layer" data-bg="bg-armee" style="background-image: url('assets/bg-armee.jpg')"></div>
+          <div class="backdrop__layer" data-bg="bg-couchant" style="background-image: url('assets/bg-couchant.jpg')"></div>
+          <div class="backdrop__layer" data-bg="bg-chevaliers" style="background-image: url('assets/bg-chevaliers.jpg')"></div>
+          <div class="backdrop__layer" data-bg="bg-village" style="background-image: url('assets/bg-village.jpg')"></div>
+          <div class="backdrop__shade"></div>
+        </div>
         <img class="hero__logo" src="assets/logo.png" alt="Aethoria">
         <p class="hero__tagline" id="pack-version">Serveur médiéval</p>
 
@@ -184,10 +187,22 @@
           <img class="profile__avatar" id="profile-avatar" alt="" width="56" height="56">
           <div>
             <p class="profile__name" id="profile-name"></p>
+            <span class="titre-joueur" id="profile-titre" hidden></span>
             <p class="help" id="profile-since"></p>
           </div>
           <button class="btn btn--ghost btn--small profile__share" id="btn-share-stats">Partager mes stats</button>
         </div>
+
+        <form class="encart" id="form-changer-pseudo" autocomplete="off" hidden>
+          <strong>Tu peux changer de pseudo</strong>
+          <p class="help">Une seule fois. Attention : pour le serveur, un nouveau pseudo est un nouveau joueur.
+            Ton inventaire, ton métier et ta faction restent sur l’ancien. Demande d’abord à l’équipe.</p>
+          <div class="field__row">
+            <input class="input" id="input-nouveau-pseudo" maxlength="16" placeholder="Nouveau pseudo" spellcheck="false" required>
+            <button class="btn btn--primary" type="submit" id="btn-changer-pseudo">Changer</button>
+          </div>
+          <p class="login__error" id="changer-erreur" role="alert" hidden></p>
+        </form>
 
         <div class="stats" id="profile-stats"></div>
 
@@ -296,7 +311,7 @@
           </details>
           <details>
             <summary>Je me suis trompé de pseudo</summary>
-            <p>Le pseudo est définitif. Contacte le staff sur Discord : il pourra t’aider.</p>
+            <p>Demande à l’équipe sur Discord. Si elle accepte, un bouton pour changer de pseudo apparaît dans ton profil.</p>
           </details>
         </div>
 
@@ -649,6 +664,8 @@
           </div>
         </details>
 
+        <p class="help">L’équipe d’Aethoria voit ton pseudo, la version de ton launcher, ton système (Windows, Mac ou Linux),
+          ton temps de jeu et si tu es en jeu. Rien d’autre n’est envoyé.</p>
         <p class="help">Les mods du serveur sont imposés : le launcher rétablit la liste officielle à chaque lancement.</p>
       </div>
       <footer class="drawer__foot">
@@ -656,6 +673,40 @@
         <button class="btn btn--ghost" id="btn-open-logs">Journaux</button>
         <button class="btn btn--danger" id="btn-repair">Tout réinstaller</button>
       </footer>
+    </section>
+  </div>
+
+  <!-- Launchers des joueurs (équipe seulement : le serveur refuse les autres) -->
+  <div class="drawer drawer--wide" id="drawer-joueurs" hidden>
+    <div class="drawer__overlay" data-close></div>
+    <section class="drawer__panel" role="dialog" aria-modal="true" aria-labelledby="joueurs-title">
+      <header class="drawer__head">
+        <h2 id="joueurs-title">Launchers des joueurs</h2>
+        <button class="icon-btn" data-close aria-label="Fermer">
+          <svg viewBox="0 0 12 12"><path d="m2.5 2.5 7 7m0-7-7 7"/></svg>
+        </button>
+      </header>
+      <div class="drawer__body">
+        <p class="help" id="joueurs-resume">Chargement…</p>
+        <div class="joueurs__outils">
+          <input class="input" id="joueurs-recherche" placeholder="Chercher un pseudo" spellcheck="false" autocomplete="off">
+        </div>
+        <div class="joueurs" id="joueurs-liste"></div>
+      </div>
+      <footer class="drawer__foot">
+        <input class="input" id="joueurs-annonce" maxlength="300" placeholder="Message pour tous les joueurs">
+        <button class="btn btn--primary" id="btn-joueurs-annonce">Envoyer à tous</button>
+      </footer>
+    </section>
+  </div>
+
+  <!-- Message de l'équipe -->
+  <div class="modal" id="modal-lettre" hidden>
+    <div class="drawer__overlay" data-close></div>
+    <section class="modal__panel" role="dialog" aria-modal="true" aria-labelledby="lettre-title">
+      <h2 class="modal__title" id="lettre-title">Message de l’équipe</h2>
+      <p class="lettre" id="lettre-texte"></p>
+      <button class="btn btn--primary btn--block" data-close>J’ai lu</button>
     </section>
   </div>
 
@@ -698,6 +749,7 @@
   <div class="toasts" id="toasts" aria-live="polite"></div>
 
   <script src="changelog.js"></script>
+  <script src="joueurs.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
